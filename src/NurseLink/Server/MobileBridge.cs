@@ -20,7 +20,7 @@ public sealed record MqttConfig(string Host, int Port, bool UseTls, string? User
 ///  - {prefix}/reply/{client} : 호스트 → 그 휴대폰. 명령 결과
 /// 판정은 전부 호스트가 함 (PC 보드와 같은 규칙: 미확인으로 되돌리기 불가, 담당만 확인 등).
 /// </summary>
-public sealed partial class MobileBridge(MqttConfig cfg, TaskStore store, IHubContext<NurseHub> hub) : BackgroundService
+public sealed partial class MobileBridge(MqttConfig cfg, TaskStore store, IHubContext<NurseHub> hub, PushService push) : BackgroundService
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private const int MaxClosedTasks = 40;
@@ -39,6 +39,7 @@ public sealed partial class MobileBridge(MqttConfig cfg, TaskStore store, IHubCo
     protected override async Task ExecuteAsync(CancellationToken ct)
     {
         store.Changed += OnStoreChanged;
+        store.Added += push.NotifyNewTask;
         var factory = new MqttClientFactory();
         try
         {
@@ -95,6 +96,7 @@ public sealed partial class MobileBridge(MqttConfig cfg, TaskStore store, IHubCo
         finally
         {
             store.Changed -= OnStoreChanged;
+            store.Added -= push.NotifyNewTask;
         }
     }
 
@@ -178,7 +180,9 @@ public sealed partial class MobileBridge(MqttConfig cfg, TaskStore store, IHubCo
 
     // ───────── 휴대폰 → 호스트 ─────────
 
-    private sealed record MobileCommand(string? Id, string? ClientId, string? Account, string? Password, string? Action, Guid? Task);
+    private sealed record PushKeys(string? P256dh, string? Auth);
+    private sealed record PushSub(string? Endpoint, PushKeys? Keys);
+    private sealed record MobileCommand(string? Id, string? ClientId, string? Account, string? Password, string? Action, Guid? Task, PushSub? Subscription);
 
     [GeneratedRegex("^[A-Za-z0-9_-]{4,48}$")]
     private static partial Regex ClientIdPattern();
@@ -219,7 +223,23 @@ public sealed partial class MobileBridge(MqttConfig cfg, TaskStore store, IHubCo
         if (account == null) throw new HubException("아이디 또는 비밀번호가 틀려요.");
 
         if (cmd.Action == "login")
-            return new { id = cmd.Id, ok = true, name = account.DisplayName, role = (int)account.Role };
+            return new { id = cmd.Id, ok = true, name = account.DisplayName, role = (int)account.Role, vapidKey = push.PublicKey };
+
+        if (cmd.Action == "push-subscribe")
+        {
+            if (cmd.Subscription is not { Endpoint: { } ep, Keys: { P256dh: { } p256dh, Auth: { } auth } } || !PushService.IsAllowedEndpoint(ep))
+                throw new HubException("알림 구독 정보가 올바르지 않아요.");
+            var sub = new PushSubscription(ep, p256dh, auth, (int)account.Role, account.DisplayName, DateTimeOffset.Now);
+            push.Subscribe(sub);
+            var sent = await push.SendAsync(sub, "NurseLink 알림 켜짐", $"{account.DisplayName} 님, 새 업무가 오면 여기로 알려 드릴게요.", "welcome");
+            if (!sent) throw new HubException("알림 등록은 했지만 시험 알림을 보내지 못했어요: " + push.LastError);
+            return new { id = cmd.Id, ok = true };
+        }
+        if (cmd.Action == "push-unsubscribe")
+        {
+            if (cmd.Subscription?.Endpoint is { } ep) push.Unsubscribe(ep);
+            return new { id = cmd.Id, ok = true };
+        }
 
         if (cmd.Task is not { } taskId) throw new HubException("업무가 지정되지 않았어요.");
         var (user, role) = (account.DisplayName, account.Role);

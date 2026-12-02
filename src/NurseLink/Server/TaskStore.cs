@@ -17,6 +17,9 @@ public sealed class TaskStore
     /// <summary>업무가 추가·수정·삭제된 뒤 (모바일 다리가 보드를 다시 내보내는 데 씀)</summary>
     public event Action? Changed;
 
+    /// <summary>새 업무가 추가된 뒤 (휴대폰 푸시 알림에 씀)</summary>
+    public event Action<NurseTask>? Added;
+
     /// <summary>업무 삭제 (원본 음성 파일도 함께). 없으면 false.</summary>
     public bool Remove(Guid id)
     {
@@ -78,6 +81,7 @@ public sealed class TaskStore
             Save();
         }
         Changed?.Invoke();
+        Added?.Invoke(task);
     }
 
     /// <summary>mutate 후 moveToTop 이면 바뀐 칸의 맨 위로 보냄</summary>

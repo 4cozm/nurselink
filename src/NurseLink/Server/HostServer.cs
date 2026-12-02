@@ -31,6 +31,7 @@ public sealed class HostServer : IAsyncDisposable
         if (mqtt != null)
         {
             builder.Services.AddSingleton(mqtt);
+            builder.Services.AddSingleton(new PushService(dataDir));
             builder.Services.AddHostedService<MobileBridge>();
         }
 
