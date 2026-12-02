@@ -1,0 +1,52 @@
+<Window x:Class="NurseLink.Views.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:NurseLink.Views"
+        Title="NurseLink 로그인" Width="480" SizeToContent="Height"
+        WindowStartupLocation="CenterScreen" ResizeMode="CanMinimize"
+        Background="White" FontFamily="{StaticResource UiFont}">
+    <Grid x:Name="RootArea" Background="White">
+        <!-- 카드 안 오른쪽 위: 최소화 / 닫기 -->
+        <local:WindowButtons HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,10,0" Panel.ZIndex="1" />
+        <StackPanel Margin="30,26,30,24">
+            <TextBlock Text="NurseLink" FontSize="28" FontWeight="Bold" Foreground="#0F172A" />
+            <TextBlock Text="병동 인력 음성 업무 전달" Foreground="#64748B" Margin="0,2,0,20" />
+
+            <TextBlock Text="아이디" Style="{StaticResource FieldLabel}" />
+            <TextBox x:Name="IdBox" Padding="8,7" Margin="0,5,0,12" FontSize="14" TextChanged="OnIdChanged" />
+
+            <TextBlock Text="비밀번호" Style="{StaticResource FieldLabel}" />
+            <PasswordBox x:Name="PwBox" Padding="8,7" Margin="0,5,0,16" FontSize="14" />
+
+            <TextBlock Text="오늘 내 역할" Style="{StaticResource FieldLabel}" />
+            <!-- 역할 타일 6개는 코드에서 채움 (휘장 + 이름) -->
+            <UniformGrid x:Name="RoleGrid" Columns="3" Margin="-3,3,-3,13" />
+
+            <TextBlock Text="연결" Style="{StaticResource FieldLabel}" />
+            <StackPanel Orientation="Horizontal" Margin="0,7,0,7">
+                <RadioButton x:Name="ModeHost" GroupName="mode" Content="이 PC가 호스트" IsChecked="True"
+                             Checked="OnModeChanged" Margin="0,0,18,0" />
+                <RadioButton x:Name="ModeJoin" GroupName="mode" Content="다른 PC(호스트)에 접속" Checked="OnModeChanged" />
+            </StackPanel>
+            <TextBox x:Name="HostBox" Padding="8,7" FontSize="14" IsEnabled="False" />
+            <TextBlock x:Name="HostInfo" FontSize="11" Foreground="#64748B" Margin="0,5,0,16" TextWrapping="Wrap" />
+
+            <TextBlock Text="마이크 (블루투스 헤드셋)" Style="{StaticResource FieldLabel}" />
+            <ComboBox x:Name="MicBox" Margin="0,5,0,20" Padding="7,6" />
+
+            <Button x:Name="StartButton" Content="시작하기" Style="{StaticResource BaseButton}" Padding="12,11"
+                    FontSize="15" IsDefault="True" Click="OnStart" />
+            <TextBlock x:Name="ErrorText" Foreground="#DC2626" TextWrapping="Wrap" Margin="0,10,0,0" Visibility="Collapsed" />
+
+            <TextBlock FontSize="11" Foreground="#94A3B8" Margin="0,16,0,0" TextWrapping="Wrap"
+                       Text="데모 계정 (비밀번호 모두 1234): chart 차팅 · acting 액팅 · trans 이송기사 · aide 간호조무사 · carer 간병사 · helper 요양보호사" />
+            <TextBlock x:Name="SttInfo" FontSize="11" Foreground="#94A3B8" Margin="0,3,0,0" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+            <Button x:Name="DebugLoginButton" Content="🧪 디버그: 전체 계정 로그인" Style="{StaticResource SmallButton}"
+                    ToolTip="6개 역할에 한꺼번에 로그인해서 각자 칸반 보드를 바둑판으로 띄웁니다" Click="OnDebugLogin" />
+            <Button Content="🎙 음성 테스트 (디버그)" Style="{StaticResource SmallButton}" HorizontalAlignment="Left"
+                    Click="OnVoiceTest" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</Window>

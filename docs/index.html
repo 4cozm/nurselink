@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8fafc">
+<meta name="robots" content="noindex">
+<title>NurseLink 모바일</title>
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --card: rgba(255, 255, 255, .86);
+    --line: #e2e8f0;
+    --text: #0f172a;
+    --sub: #64748b;
+    --accent: #4338ca;
+    --ok: #16a34a;
+    --warn: #ea580c;
+    --danger: #dc2626;
+    --tint: transparent;
+    --r-charting: #161c36; --r-acting: #5276ae; --r-transporter: #8ecbef; --r-nurseaide: #1a6b52; --r-caregiver: #742456; --r-careworker: #e06c8c;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    color: var(--text);
+    background: linear-gradient(180deg, var(--tint), transparent 420px), var(--bg);
+    min-height: 100vh;
+    font-size: 15px;
+  }
+  button { font: inherit; }
+  .hidden { display: none !important; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 0 16px calc(24px + env(safe-area-inset-bottom)); }
+
+  /* ── 상단 ── */
+  header.top {
+    position: sticky; top: 0; z-index: 5;
+    background: rgba(248, 250, 252, .82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+    padding: calc(10px + env(safe-area-inset-top)) 0 0;
+  }
+  .bar { display: flex; align-items: center; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; letter-spacing: -.2px; }
+  .logo { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(135deg, #4338ca, #0ea5e9); }
+  .me { margin-left: auto; display: flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-weight: 600; font-size: 13px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; flex: none; }
+  .dot.on { background: var(--ok); } .dot.off { background: var(--warn); }
+  .iconbtn { border: 0; background: transparent; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: var(--sub); }
+  .iconbtn:active { background: #e2e8f0; }
+  .status { font-size: 12px; color: var(--sub); padding: 4px 0 8px; display: flex; gap: 6px; align-items: center; }
+
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding-bottom: 8px; }
+  .tab { border: 0; background: transparent; padding: 8px 2px; border-radius: 10px; font-weight: 700; font-size: 13.5px; color: var(--sub); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .tab b { font-size: 17px; color: var(--text); }
+  .tab.active { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(15, 23, 42, .1); }
+  .tab.active b { color: var(--accent); }
+  .tab.alert b { color: var(--danger); }
+
+  /* ── 카드 ── */
+  .list { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 13px 14px 12px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+  .card.need { border-color: #fca5a5; box-shadow: 0 0 0 3px rgba(239, 68, 68, .08); }
+  .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .meta { margin-left: auto; color: var(--sub); font-size: 12px; white-space: nowrap; }
+  .text { margin: 9px 0 0; line-height: 1.5; font-size: 15.5px; word-break: keep-all; overflow-wrap: anywhere; }
+  .seg { display: flex; gap: 8px; margin-top: 6px; line-height: 1.45; }
+  .seg .bars { display: flex; gap: 2px; padding: 3px 0; }
+  .seg .bars i { width: 4px; border-radius: 2px; display: block; }
+  .seg.dim { color: #94a3b8; } .seg.bold { font-weight: 700; }
+  .hl { color: var(--warn); font-weight: 700; }
+  .badge { font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: #fff7ed; color: var(--warn); }
+  .line { margin-top: 8px; font-size: 12.5px; color: var(--sub); }
+  .line.wait { color: #b45309; }
+  .actions { display: flex; gap: 6px; margin-top: 11px; flex-wrap: wrap; }
+  .btn { border: 1px solid var(--line); background: #fff; color: var(--text); border-radius: 10px; padding: 9px 13px; font-weight: 700; font-size: 14px; min-height: 40px; }
+  .btn:active { transform: scale(.98); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .btn.ghost { color: var(--sub); }
+  .btn[disabled] { opacity: .5; }
+  .empty { text-align: center; color: var(--sub); padding: 48px 0; font-size: 14px; }
+
+  /* 역할 엠블럼: 확인 전 = 속 빈 테두리, 확인 = 채움 + 초록 ✓ */
+  .em { position: relative; width: 18px; height: 18px; border-radius: 5px; flex: none; display: inline-block; }
+  .em.sec { width: 14px; height: 14px; border-radius: 4px; opacity: .8; }
+  .em.pending { background: #fff !important; border: 2px solid var(--c); }
+  .em.acked, .em.plain { background: var(--f); }
+  .em.acked::after { content: "✓"; position: absolute; right: -5px; bottom: -5px; width: 12px; height: 12px; border-radius: 50%; background: var(--ok); color: #fff; font-size: 9px; font-weight: 900; line-height: 12px; text-align: center; border: 1.5px solid #fff; }
+  .emwrap { display: flex; gap: 7px; align-items: center; margin-right: 4px; }
+
+  /* ── 로그인 · 설정 ── */
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px; margin-top: 18px; }
+  .panel h2 { margin: 0 0 4px; font-size: 18px; }
+  .panel p { margin: 0 0 14px; color: var(--sub); font-size: 13.5px; line-height: 1.5; }
+  label.f { display: block; font-size: 12.5px; font-weight: 700; color: var(--sub); margin: 12px 0 5px; }
+  input.in { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; font: inherit; font-size: 16px; background: #fff; color: var(--text); }
+  input.in:focus { outline: 2px solid #c7d2fe; border-color: var(--accent); }
+  .roles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .role { border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 12px; display: flex; gap: 10px; align-items: center; text-align: left; }
+  .role.sel { border-color: var(--accent); box-shadow: 0 0 0 3px #e0e7ff; }
+  .role small { display: block; color: var(--sub); font-size: 12px; }
+  .err { color: var(--danger); font-size: 13px; margin-top: 10px; min-height: 18px; }
+  .wide { width: 100%; margin-top: 14px; }
+  .note { font-size: 12px; color: var(--sub); margin-top: 12px; line-height: 1.5; }
+
+  .menu { position: absolute; right: 16px; top: calc(54px + env(safe-area-inset-top)); background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 30px rgba(15, 23, 42, .15); padding: 6px; min-width: 210px; z-index: 10; }
+  .menu button { display: flex; width: 100%; border: 0; background: transparent; padding: 11px 12px; border-radius: 9px; text-align: left; font-weight: 600; gap: 8px; align-items: center; }
+  .menu button:active { background: #f1f5f9; }
+
+  .toast { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 12px; font-size: 14px; max-width: calc(100% - 32px); z-index: 20; box-shadow: 0 8px 24px rgba(0, 0, 0, .2); }
+  .toast.bad { background: var(--danger); }
+</style>
+</head>
+<body>
+
+<!-- 1) 브로커 설정 (처음 한 번) -->
+<section id="vSetup" class="wrap hidden">
+  <div class="panel">
+    <h2>모바일 연결 설정</h2>
+    <p>호스트 PC 와 같은 클라우드 MQTT 브로커 정보를 넣어 주세요. 이 기기 브라우저에만 저장되고, 페이지에는 들어 있지 않아요.</p>
+    <label class="f" for="sUrl">브로커 주소 (WebSocket)</label>
+    <input class="in" id="sUrl" placeholder="wss://xxxxxxxx.s1.eu.hivemq.cloud:8884/mqtt" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label class="f" for="sUser">브로커 사용자 이름</label>
+    <input class="in" id="sUser" autocomplete="username" autocapitalize="off" spellcheck="false">
+    <label class="f" for="sPass">브로커 비밀번호</label>
+    <input class="in" id="sPass" type="password" autocomplete="current-password">
+    <label class="f" for="sPrefix">토픽 접두어</label>
+    <input class="in" id="sPrefix" value="nurselink" autocapitalize="off" spellcheck="false">
+    <div class="err" id="sErr"></div>
+    <button class="btn primary wide" id="sSave">저장하고 연결</button>
+  </div>
+</section>
+
+<!-- 2) 로그인 -->
+<section id="vLogin" class="wrap hidden">
+  <div class="panel">
+    <h2>NurseLink 로그인</h2>
+    <p>역할을 고르고 비밀번호를 넣어 주세요. 모바일에서는 업무 <b>상태 변경</b>만 할 수 있어요.</p>
+    <div class="roles" id="roleTiles"></div>
+    <label class="f" for="lPass">비밀번호</label>
+    <input class="in" id="lPass" type="password" inputmode="numeric" autocomplete="current-password">
+    <div class="err" id="lErr"></div>
+    <button class="btn primary wide" id="lGo">로그인</button>
+    <div class="note"><span class="dot" id="lDot" style="display:inline-block;vertical-align:middle"></span> <span id="lConn">브로커 연결 중…</span> · <a href="#" id="lSetup">연결 설정</a></div>
+  </div>
+</section>
+
+<!-- 3) 보드 -->
+<section id="vBoard" class="hidden">
+  <header class="top">
+    <div class="wrap" style="padding-bottom:0">
+      <div class="bar">
+        <div class="brand"><span class="logo"></span>NurseLink</div>
+        <div class="me"><span id="meEm"></span><span id="meName"></span></div>
+        <button class="iconbtn" id="menuBtn" aria-label="메뉴">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+        </button>
+      </div>
+      <div class="status"><span class="dot" id="hostDot"></span><span id="hostText">연결 중…</span></div>
+      <nav class="tabs" id="tabs"></nav>
+    </div>
+  </header>
+  <div class="menu hidden" id="menu">
+    <button id="mShowAll"></button>
+    <button id="mSetup">연결 설정</button>
+    <button id="mLogout">로그아웃</button>
+  </div>
+  <main class="wrap"><div class="list" id="list"></div></main>
+</section>
+
+<div class="toast hidden" id="toast"></div>
+
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+"use strict";
+// ───────── 모델 (PC 앱 Models.cs 와 같은 숫자) ─────────
+const ROLES = [
+  { id: "chart",  key: "charting",    label: "차팅",       long: "간호사 (차팅)", fill: "#161c36", solid: "#161c36" },
+  { id: "acting", key: "acting",      label: "액팅",       long: "간호사 (액팅)", fill: "#5276ae", solid: "#5276ae" },
+  { id: "trans",  key: "transporter", label: "이송기사",   long: "이송기사",      fill: "linear-gradient(90deg,#8ecbef 0 38%,#1b2a5e 38% 52%,#8ecbef 52%)", solid: "#2b8ac6" },
+  { id: "aide",   key: "nurseaide",   label: "간호조무사", long: "간호조무사",    fill: "#1a6b52", solid: "#1a6b52" },
+  { id: "carer",  key: "caregiver",   label: "간병사",     long: "간병사",        fill: "#742456", solid: "#742456" },
+  { id: "helper", key: "careworker",  label: "요양보호사", long: "요양보호사",    fill: "radial-gradient(circle at 30% 35%,#fff3 0 18%,transparent 19%),radial-gradient(circle at 72% 70%,#fff4 0 15%,transparent 16%),#e06c8c", solid: "#e06c8c" },
+];
+const S = { Unread: 0, Ack: 1, Done: 2, Canceled: 3, InProgress: 4 };
+const COLS = [
+  { key: "unread", label: "미확인",  match: s => s === S.Unread },
+  { key: "ack",    label: "확인함",  match: s => s === S.Ack },
+  { key: "prog",   label: "진행 중", match: s => s === S.InProgress },
+  { key: "closed", label: "종료",    match: s => s === S.Done || s === S.Canceled },
+];
+
+// ───────── 저장 (이 기기에만) ─────────
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("nl." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("nl." + k, JSON.stringify(v)); } catch { } },
+  del(k) { try { localStorage.removeItem("nl." + k); } catch { } },
+};
+
+const $ = id => document.getElementById(id);
+const state = {
+  cfg: store.get("broker", null),           // { url, user, pass, prefix }
+  login: store.get("login", null),          // { account, password, name, role }
+  showAll: null,
+  tab: store.get("tab", "unread"),
+  tasks: [],
+  hostOnline: null,
+  client: null,
+  clientId: "nlm-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4),
+  pending: new Map(),
+  seenUnread: new Set(),
+  pickRole: 0,
+};
+
+// ───────── 화면 전환 ─────────
+function show(view) {
+  for (const v of ["vSetup", "vLogin", "vBoard"]) $(v).classList.toggle("hidden", v !== view);
+  $("menu").classList.add("hidden");
+}
+
+function toast(msg, bad) {
+  const t = $("toast");
+  t.textContent = msg; t.classList.toggle("bad", !!bad); t.classList.remove("hidden");
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.add("hidden"), 2600);
+}
+
+// ───────── MQTT ─────────
+const topic = sub => `${state.cfg.prefix.replace(/\/+$/, "")}/${sub}`;
+
+function connect() {
+  if (state.client) { try { state.client.end(true); } catch { } state.client = null; }
+  if (!state.cfg) return;
+  setConn("브로커 연결 중…", null);
+  let c;
+  try {
+    c = mqtt.connect(state.cfg.url, {
+      username: state.cfg.user || undefined,
+      password: state.cfg.pass || undefined,
+      clientId: state.clientId,
+      clean: true,
+      reconnectPeriod: 3000,
+      connectTimeout: 10000,
+      protocolVersion: 4,
+    });
+  } catch (e) {
+    setConn("주소가 올바르지 않아요", false);
+    return;
+  }
+  state.client = c;
+  c.on("connect", () => {
+    setConn("브로커 연결됨", true);
+    c.subscribe([topic("board"), topic("host"), topic("reply/" + state.clientId)], { qos: 1 });
+  });
+  c.on("reconnect", () => setConn("다시 연결 중…", false));
+  c.on("offline", () => setConn("오프라인", false));
+  c.on("error", e => {
+    const m = String(e && e.message || e);
+    setConn(/auth|Not authorized|Bad user/i.test(m) ? "브로커 계정이 틀려요 (연결 설정 확인)" : "연결 오류: " + m, false);
+  });
+  c.on("message", (t, payload) => {
+    const text = new TextDecoder().decode(payload);
+    if (t === topic("host")) { state.hostOnline = text === "online"; renderStatus(); return; }
+    if (t === topic("board")) {
+      try { const b = JSON.parse(text); state.tasks = b.tasks || []; state.boardAt = b.at; } catch { return; }
+      onBoard(); return;
+    }
+    if (t === topic("reply/" + state.clientId)) {
+      try {
+        const r = JSON.parse(text);
+        const p = state.pending.get(r.id);
+        if (p) { state.pending.delete(r.id); clearTimeout(p.timer); p.resolve(r); }
+      } catch { }
+    }
+  });
+}
+
+let brokerOk = null, brokerMsg = "";
+function setConn(msg, ok) {
+  brokerOk = ok; brokerMsg = msg;
+  $("lConn").textContent = msg;
+  $("lDot").className = "dot" + (ok === true ? " on" : ok === false ? " off" : "");
+  renderStatus();
+}
+
+/** 호스트에 명령 보내고 답을 기다림 */
+function send(action, extra) {
+  return new Promise((resolve) => {
+    if (!state.client || !state.client.connected) { resolve({ ok: false, error: "브로커에 연결되지 않았어요." }); return; }
+    const id = Math.random().toString(36).slice(2, 12);
+    const login = extra && extra.login || state.login;
+    const msg = { id, clientId: state.clientId, account: login.account, password: login.password, action, task: extra && extra.task };
+    const timer = setTimeout(() => {
+      state.pending.delete(id);
+      resolve({ ok: false, error: state.hostOnline === false ? "호스트 PC 가 꺼져 있어요." : "호스트 PC 가 응답하지 않아요." });
+    }, 8000);
+    state.pending.set(id, { resolve, timer });
+    state.client.publish(topic("cmd"), JSON.stringify(msg), { qos: 1 });
+  });
+}
+
+// ───────── 보기 규칙 (PC 보드와 같음) ─────────
+const me = () => state.login.role;
+const ackedBy = (t, r) => t.acks.some(a => a.role === r);
+const assigned = (t, r = me()) => t.assignees.some(a => a.role === r);
+const isOpen = t => t.state === S.Unread || t.state === S.Ack || t.state === S.InProgress;
+const isClosed = t => !isOpen(t);
+function displayState(t) {
+  if (assigned(t) && (t.state === S.Unread || t.state === S.Ack)) return ackedBy(t, me()) ? S.Ack : S.Unread;
+  return t.state;
+}
+const isMine = t => assigned(t) || t.fromRole === me();
+const visible = t => state.showAll || isMine(t);
+const canAck = t => assigned(t) && !ackedBy(t, me()) && (t.state === S.Unread || t.state === S.Ack);
+const needsMyAck = canAck;
+
+function defaultShowAll(role) { return role === 0; } // 차팅만 전체 보기
+function showAllKey() { return "showAll." + me(); }
+
+// ───────── 렌더 ─────────
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const hhmm = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false }); };
+
+function emblem(role, mode, secondary) {
+  const r = ROLES[role] || ROLES[0];
+  const cls = "em " + (mode || "plain") + (secondary ? " sec" : "");
+  return `<span class="${cls}" title="${esc(r.label)}${mode === "acked" ? " · 확인" : mode === "pending" ? " · 확인 전" : ""}" style="--c:${r.solid};--f:${r.fill}"></span>`;
+}
+
+function highlight(text, phrases) {
+  let html = esc(text);
+  for (const p of (phrases || []).filter(Boolean).sort((a, b) => b.length - a.length)) {
+    const e = esc(p);
+    if (e && html.includes(e)) html = html.split(e).join(`<span class="hl">${e}</span>`);
+  }
+  return html;
+}
+
+function renderStatus() {
+  const dot = $("hostDot"), txt = $("hostText");
+  if (!dot) return;
+  if (brokerOk !== true) { dot.className = "dot off"; txt.textContent = brokerMsg || "연결 중…"; return; }
+  if (state.hostOnline === false) { dot.className = "dot off"; txt.textContent = "호스트 PC 꺼짐 · 마지막 보드 표시 중"; return; }
+  dot.className = "dot on";
+  txt.textContent = "호스트 PC 연결됨" + (state.boardAt ? " · " + hhmm(state.boardAt) + " 갱신" : "");
+}
+
+function renderTabs() {
+  const vis = state.tasks.filter(visible);
+  $("tabs").innerHTML = COLS.map(c => {
+    const n = vis.filter(t => c.match(displayState(t))).length;
+    const alert = c.key === "unread" && vis.some(t => needsMyAck(t));
+    return `<button class="tab${state.tab === c.key ? " active" : ""}${alert ? " alert" : ""}" data-tab="${c.key}"><b>${n}</b>${c.label}</button>`;
+  }).join("");
+}
+
+function card(t) {
+  const ds = displayState(t);
+  const ems = t.assignees.map(a => {
+    const mode = isClosed(t) || t.state === S.InProgress ? "plain" : ackedBy(t, a.role) ? "acked" : "pending";
+    return emblem(a.role, mode, a.priority > 1);
+  }).join("");
+
+  let body;
+  if (t.segments && t.segments.length) {
+    body = t.segments.map(s => {
+      const mine = s.roles.includes(me());
+      const dim = assigned(t) && s.roles.length && !mine;
+      const bars = s.roles.map(r => `<i style="background:${(ROLES[r] || ROLES[0]).solid}"></i>`).join("");
+      return `<div class="seg${mine ? " bold" : ""}${dim ? " dim" : ""}"><span class="bars">${bars || '<i style="background:transparent"></i>'}</span><span>${highlight(s.text, t.timePhrases)}</span></div>`;
+    }).join("");
+  } else {
+    body = `<p class="text">${highlight(t.text, t.timePhrases)}</p>`;
+  }
+
+  const lines = [];
+  if (t.state === S.InProgress) lines.push(`진행 중 · ${esc(t.updatedBy || "")} ${hhmm(t.updatedAt)}`);
+  if (t.state === S.Done) lines.push(`완료 · ${esc(t.updatedBy || "")} ${hhmm(t.updatedAt)}`);
+  if (t.state === S.Canceled) lines.push(`취소 · ${esc(t.updatedBy || "")} ${hhmm(t.updatedAt)}`);
+  let wait = "";
+  if (assigned(t) && ackedBy(t, me()) && (t.state === S.Unread || t.state === S.Ack)) {
+    const w = t.assignees.filter(a => a.priority <= 1 && !ackedBy(t, a.role)).map(a => ROLES[a.role].label);
+    if (w.length) wait = `<div class="line wait">다른 담당 확인 대기 · ${esc(w.join("·"))}</div>`;
+  }
+
+  const btns = [];
+  if (canAck(t)) btns.push(`<button class="btn primary" data-act="ack" data-id="${t.id}">✓ 확인</button>`);
+  if (isOpen(t) && t.state !== S.InProgress) btns.push(`<button class="btn" data-act="start" data-id="${t.id}">▶ 시작</button>`);
+  if (isOpen(t)) btns.push(`<button class="btn${t.state === S.InProgress ? " ok" : ""}" data-act="done" data-id="${t.id}">완료</button>`);
+  if (isOpen(t)) btns.push(`<button class="btn ghost" data-act="cancel" data-id="${t.id}">취소</button>`);
+  if (isClosed(t)) btns.push(`<button class="btn" data-act="reopen" data-id="${t.id}">↺ 다시 열기</button>`);
+
+  return `<article class="card${needsMyAck(t) ? " need" : ""}">
+    <div class="row"><span class="emwrap">${ems}</span>${t.needsReview ? '<span class="badge">배정 확인</span>' : ""}${t.comments ? `<span class="badge" style="background:#eef2ff;color:#4338ca">💬 ${t.comments}</span>` : ""}
+      <span class="meta">${esc(t.from)} · ${hhmm(t.createdAt)}</span></div>
+    ${body}
+    ${lines.map(l => `<div class="line">${l}</div>`).join("")}${wait}
+    <div class="actions">${btns.join("")}</div>
+  </article>`;
+}
+
+function renderList() {
+  const col = COLS.find(c => c.key === state.tab) || COLS[0];
+  let items = state.tasks.filter(t => visible(t) && col.match(displayState(t)));
+  items.sort(col.key === "closed"
+    ? (a, b) => new Date(b.updatedAt) - new Date(a.updatedAt)
+    : (a, b) => a.sortOrder - b.sortOrder);
+  $("list").innerHTML = items.length ? items.map(card).join("") : `<div class="empty">${col.label} 업무가 없어요</div>`;
+}
+
+function renderBoard() {
+  if (!state.login) return;
+  renderTabs(); renderList(); renderStatus();
+  $("mShowAll").textContent = state.showAll ? "☑ 다른 사람 업무도 보기" : "☐ 다른 사람 업무도 보기";
+}
+
+function onBoard() {
+  if (!state.login) return;
+  // 새로 내 확인이 필요한 업무가 오면 진동
+  const need = state.tasks.filter(needsMyAck).map(t => t.id);
+  const fresh = need.filter(id => !state.seenUnread.has(id));
+  if (state.seenUnread.size && fresh.length && navigator.vibrate) navigator.vibrate([120, 60, 120]);
+  state.seenUnread = new Set(need.length ? need : ["-"]);
+  renderBoard();
+}
+
+// ───────── 로그인 화면 ─────────
+function renderRoleTiles() {
+  $("roleTiles").innerHTML = ROLES.map((r, i) =>
+    `<button class="role${state.pickRole === i ? " sel" : ""}" data-role="${i}">${emblem(i, "plain")}<span><b>${r.label}</b><small>${esc(r.id)}</small></span></button>`).join("");
+}
+
+async function doLogin() {
+  const r = ROLES[state.pickRole];
+  const login = { account: r.id, password: $("lPass").value };
+  $("lErr").textContent = "";
+  if (!login.password) { $("lErr").textContent = "비밀번호를 넣어 주세요."; return; }
+  $("lGo").disabled = true; $("lGo").textContent = "확인 중…";
+  const res = await send("login", { login });
+  $("lGo").disabled = false; $("lGo").textContent = "로그인";
+  if (!res.ok) { $("lErr").textContent = res.error || "로그인하지 못했어요."; return; }
+  state.login = { ...login, name: res.name, role: res.role };
+  store.set("login", state.login);
+  enterBoard();
+}
+
+function enterBoard() {
+  const r = ROLES[me()];
+  $("meEm").innerHTML = emblem(me(), "plain");
+  $("meName").textContent = `${r.label} · ${state.login.name}`;
+  state.showAll = store.get(showAllKey(), defaultShowAll(me()));
+  document.documentElement.style.setProperty("--tint", hexToTint(r.solid));
+  state.seenUnread = new Set();
+  show("vBoard");
+  renderBoard();
+}
+
+function hexToTint(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},.16)`;
+}
+
+// ───────── 이벤트 ─────────
+$("sSave").onclick = () => {
+  const cfg = { url: $("sUrl").value.trim(), user: $("sUser").value.trim(), pass: $("sPass").value, prefix: $("sPrefix").value.trim() || "nurselink" };
+  if (!/^wss?:\/\//i.test(cfg.url)) { $("sErr").textContent = "주소는 wss:// 로 시작해야 해요."; return; }
+  state.cfg = cfg; store.set("broker", cfg);
+  connect();
+  if (state.login) enterBoard(); else { show("vLogin"); renderRoleTiles(); }
+};
+
+function openSetup() {
+  const c = state.cfg || {};
+  $("sUrl").value = c.url || ""; $("sUser").value = c.user || ""; $("sPass").value = c.pass || ""; $("sPrefix").value = c.prefix || "nurselink";
+  $("sErr").textContent = "";
+  show("vSetup");
+}
+
+$("lSetup").onclick = e => { e.preventDefault(); openSetup(); };
+$("roleTiles").onclick = e => {
+  const b = e.target.closest("[data-role]"); if (!b) return;
+  state.pickRole = +b.dataset.role; renderRoleTiles(); $("lPass").focus();
+};
+$("lGo").onclick = doLogin;
+$("lPass").onkeydown = e => { if (e.key === "Enter") doLogin(); };
+
+$("tabs").onclick = e => {
+  const b = e.target.closest("[data-tab]"); if (!b) return;
+  state.tab = b.dataset.tab; store.set("tab", state.tab); renderBoard(); window.scrollTo({ top: 0 });
+};
+
+$("list").onclick = async e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, id = b.dataset.id;
+  if (act === "cancel" && !confirm("이 업무를 취소할까요?")) return;
+  b.disabled = true;
+  const res = await send(act, { task: id });
+  b.disabled = false;
+  if (!res.ok) { toast(res.error || "바꾸지 못했어요.", true); return; }
+  toast({ ack: "확인했어요", start: "시작했어요", done: "완료했어요", cancel: "취소했어요", reopen: "다시 열었어요" }[act] || "바꿨어요");
+};
+
+$("menuBtn").onclick = e => { e.stopPropagation(); $("menu").classList.toggle("hidden"); };
+document.addEventListener("click", e => { if (!e.target.closest("#menu")) $("menu").classList.add("hidden"); });
+$("mShowAll").onclick = () => { state.showAll = !state.showAll; store.set(showAllKey(), state.showAll); renderBoard(); };
+$("mSetup").onclick = openSetup;
+$("mLogout").onclick = () => {
+  state.login = null; store.del("login"); $("lPass").value = "";
+  document.documentElement.style.setProperty("--tint", "transparent");
+  show("vLogin"); renderRoleTiles();
+};
+
+// ───────── 시작 ─────────
+if (typeof mqtt === "undefined") {
+  document.body.innerHTML = '<div class="wrap"><div class="panel"><h2>불러오지 못했어요</h2><p>MQTT 라이브러리를 받지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</p></div></div>';
+} else if (!state.cfg) {
+  openSetup();
+} else {
+  connect();
+  if (state.login) enterBoard(); else { show("vLogin"); renderRoleTiles(); }
+}
+</script>
+</body>
+</html>

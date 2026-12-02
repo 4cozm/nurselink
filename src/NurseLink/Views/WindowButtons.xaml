@@ -1,0 +1,18 @@
+<UserControl x:Class="NurseLink.Views.WindowButtons"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Orientation="Horizontal">
+        <Button Style="{StaticResource WindowButton}" ToolTip="최소화" Click="OnMinimize">
+            <Path Data="M0,0.5 L10,0.5" StrokeThickness="1.4" Width="10" Height="1"
+                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+        </Button>
+        <Button x:Name="MaxButton" Style="{StaticResource WindowButton}" ToolTip="최대화" Click="OnMaximize" Visibility="Collapsed">
+            <Path x:Name="MaxIcon" Data="M0.5,0.5 H9.5 V9.5 H0.5 Z" StrokeThickness="1.2" Width="10" Height="10"
+                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+        </Button>
+        <Button Style="{StaticResource WindowCloseButton}" ToolTip="닫기" Click="OnClose">
+            <Path Data="M0,0 L10,10 M10,0 L0,10" StrokeThickness="1.4" Width="10" Height="10"
+                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+        </Button>
+    </StackPanel>
+</UserControl>

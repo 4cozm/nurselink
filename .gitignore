@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+*.user
+# 개인 API 키는 여기에
+appsettings.local.json
+# 호스트가 저장하는 업무/음성 데이터
+data/
+# 설정 창에서 저장한 개인 입력 설정
+usersettings.json
